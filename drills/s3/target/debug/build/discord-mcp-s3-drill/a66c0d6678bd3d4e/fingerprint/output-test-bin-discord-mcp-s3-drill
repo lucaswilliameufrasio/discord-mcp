@@ -1,0 +1,1 @@
+{"$message_type":"unused_extern","lint_level":"force-warn","unused_extern_names":["rusqlite","sqlite_replication_ltx","sqlite_replication_spool","sqlite_replication_storage_fs","sqlite_replication_wal"]}

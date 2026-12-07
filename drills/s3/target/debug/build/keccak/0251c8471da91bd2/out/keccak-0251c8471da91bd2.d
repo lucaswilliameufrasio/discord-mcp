@@ -1,0 +1,10 @@
+/home/lucaseufrasio/projects/discord-mcp/drills/s3/target/debug/build/keccak/0251c8471da91bd2/out/keccak-0251c8471da91bd2.d: /home/lucaseufrasio/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/keccak-0.2.2/src/lib.rs /home/lucaseufrasio/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/keccak-0.2.2/src/backends.rs /home/lucaseufrasio/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/keccak-0.2.2/src/backends/soft.rs /home/lucaseufrasio/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/keccak-0.2.2/src/consts.rs /home/lucaseufrasio/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/keccak-0.2.2/src/types.rs /home/lucaseufrasio/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/keccak-0.2.2/src/../README.md
+
+/home/lucaseufrasio/projects/discord-mcp/drills/s3/target/debug/build/keccak/0251c8471da91bd2/out/libkeccak-0251c8471da91bd2.rmeta: /home/lucaseufrasio/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/keccak-0.2.2/src/lib.rs /home/lucaseufrasio/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/keccak-0.2.2/src/backends.rs /home/lucaseufrasio/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/keccak-0.2.2/src/backends/soft.rs /home/lucaseufrasio/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/keccak-0.2.2/src/consts.rs /home/lucaseufrasio/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/keccak-0.2.2/src/types.rs /home/lucaseufrasio/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/keccak-0.2.2/src/../README.md
+
+/home/lucaseufrasio/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/keccak-0.2.2/src/lib.rs:
+/home/lucaseufrasio/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/keccak-0.2.2/src/backends.rs:
+/home/lucaseufrasio/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/keccak-0.2.2/src/backends/soft.rs:
+/home/lucaseufrasio/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/keccak-0.2.2/src/consts.rs:
+/home/lucaseufrasio/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/keccak-0.2.2/src/types.rs:
+/home/lucaseufrasio/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/keccak-0.2.2/src/../README.md:

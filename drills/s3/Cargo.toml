@@ -18,7 +18,7 @@ sqlite-replication-spool = { version = "0.1.0", path = "../../../sqlite-replicat
 sqlite-replication-ltx = { version = "0.1.0", path = "../../../sqlite-replication/rust/crates/ltx" }
 sqlite-replication-wal = { version = "0.1.0", path = "../../../sqlite-replication/rust/crates/wal" }
 sqlite-replication-storage-fs = { version = "0.1.0", path = "../../../sqlite-replication/rust/crates/storage-fs" }
-age = "=0.12.1"
+age = { version = "=0.13.0", features = ["legacy-decrypt"] }
 hex = "0.4.3"
 
 [dev-dependencies]

@@ -36,8 +36,7 @@ pub async fn backup(
     recipient: &str,
     storage: &StorageConfig,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let recipient: age::x25519::Recipient =
-        recipient.parse().map_err(|_| "invalid age recipient")?;
+    let recipient: age::pq::Recipient = recipient.parse().map_err(|_| "invalid age recipient")?;
     let parent = storage
         .path
         .parent()
@@ -74,7 +73,7 @@ pub async fn restore(
             bucket,
             object,
             Path::new(destination),
-            &identity,
+            identity.as_identity(),
             &key,
             90,
         ),
@@ -88,7 +87,7 @@ pub async fn restore(
 }
 
 pub(crate) fn read_recovery_input()
--> Result<(age::x25519::Identity, [u8; 32]), Box<dyn std::error::Error>> {
+-> Result<(discord_mcp::encrypted_backup::RecoveryIdentity, [u8; 32]), Box<dyn std::error::Error>> {
     if std::io::stdin().is_terminal() {
         return Err(
             "supply recovery identity and application key on protected non-terminal stdin".into(),
@@ -103,11 +102,9 @@ pub(crate) fn read_recovery_input()
         return Err("invalid recovery input".into());
     }
     let mut lines = input.lines();
-    let identity: age::x25519::Identity = lines
-        .next()
-        .ok_or("missing recovery identity")?
-        .parse()
-        .map_err(|_| "invalid recovery identity")?;
+    let identity = discord_mcp::encrypted_backup::RecoveryIdentity::parse(
+        lines.next().ok_or("missing recovery identity")?,
+    )?;
     let key: [u8; 32] = hex::decode(lines.next().ok_or("missing application key")?)
         .map_err(|_| "invalid application key")?
         .try_into()
@@ -145,7 +142,7 @@ pub async fn verify(
             bucket,
             &object,
             &destination,
-            &identity,
+            identity.as_identity(),
             &key,
             90,
         ),
@@ -183,14 +180,14 @@ fn create_verification_staging(
 pub(crate) fn verify_ciphertext(
     encrypted: &[u8],
     parent: &str,
-    identity: &age::x25519::Identity,
+    identity: &discord_mcp::encrypted_backup::RecoveryIdentity,
     key: &[u8; 32],
 ) -> Result<(), Box<dyn std::error::Error>> {
     let staging = create_verification_staging(parent)?;
     let report = discord_mcp::encrypted_backup::restore_ciphertext_quarantined(
         encrypted,
         &staging.path().join("quarantined.db"),
-        identity,
+        identity.as_identity(),
         key,
         90,
     )?;
