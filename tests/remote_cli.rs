@@ -1909,7 +1909,7 @@ async fn mediated_backup_requires_consent_and_restores_from_floci() {
     let store = ChannelStore::open(&database, &key).unwrap();
     store.put_bot("alerts", "123", "synthetic-token").unwrap();
     store.set_permissions("101", "alerts", true, false).unwrap();
-    let identity = age::x25519::Identity::generate();
+    let identity = age::pq::Identity::generate();
     let executor = Arc::new(
         encrypted_backup::ServiceBackup::new_floci(
             address,
@@ -3342,7 +3342,7 @@ async fn lost_put_response_authorized_comparison_with_floci() {
     let store = ChannelStore::open(&database, &key).unwrap();
     store.put_bot("alerts", "123", "synthetic-token").unwrap();
     store.set_permissions("101", "alerts", true, false).unwrap();
-    let identity = age::x25519::Identity::generate();
+    let identity = age::pq::Identity::generate();
     let executor = Arc::new(
         encrypted_backup::ServiceBackup::new_floci(
             proxy_address,

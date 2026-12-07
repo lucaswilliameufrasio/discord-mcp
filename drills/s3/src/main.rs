@@ -50,7 +50,7 @@ fn assert_no_destination(path: &Path) {
 
 fn decrypt_fixture(
     ciphertext: &[u8],
-    identity: &age::x25519::Identity,
+    identity: &age::pq::Identity,
 ) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
     let decryptor = age::Decryptor::new(ciphertext)?;
     let reader = decryptor.decrypt(std::iter::once(identity as &dyn age::Identity))?;
@@ -80,7 +80,7 @@ async fn run_verifier(
     bucket: &str,
     id: &str,
     parent: &Path,
-    identity: &age::x25519::Identity,
+    identity: &age::pq::Identity,
     key: &[u8; 32],
 ) -> Result<std::process::Output, Box<dyn std::error::Error>> {
     let mut child = tokio::process::Command::new(binary)
@@ -159,7 +159,7 @@ async fn exercise(address: SocketAddr, directory: &Path) -> Result<(), Box<dyn s
         .await?;
     assert!(!denied.status.success());
     assert_no_destination(&directory.join("remote-denied.db"));
-    let cli_identity = age::x25519::Identity::generate();
+    let cli_identity = age::pq::Identity::generate();
     let cli_recipient = cli_identity.to_public().to_string();
     let backup_output = tokio::process::Command::new(&binary)
         .env_clear()
@@ -225,7 +225,7 @@ async fn exercise(address: SocketAddr, directory: &Path) -> Result<(), Box<dyn s
     );
 
     // Exercise the application's reusable feature directly against Floci.
-    let backup_identity = age::x25519::Identity::generate();
+    let backup_identity = age::pq::Identity::generate();
     let backup_recipient = backup_identity.to_public();
     let executor = discord_mcp::encrypted_backup::ServiceBackup::new_floci(
         address,
@@ -272,7 +272,7 @@ async fn exercise(address: SocketAddr, directory: &Path) -> Result<(), Box<dyn s
         "discord-mcp-synthetic-drill",
         "generation-1",
         directory,
-        &age::x25519::Identity::generate(),
+        &age::pq::Identity::generate(),
         &key,
     )
     .await?;
@@ -460,7 +460,7 @@ async fn exercise(address: SocketAddr, directory: &Path) -> Result<(), Box<dyn s
             "discord-mcp-synthetic-drill",
             "app/snapshot.age",
             &app_destination,
-            &age::x25519::Identity::generate(),
+            &age::pq::Identity::generate(),
             &key,
             90,
         )
@@ -665,7 +665,7 @@ async fn exercise(address: SocketAddr, directory: &Path) -> Result<(), Box<dyn s
     // exercise above uploads plaintext and remains strictly synthetic.
     let snapshot_bytes = std::fs::read(&restored)?;
     assert!(snapshot_bytes.len() <= 8 * 1024 * 1024);
-    let recovery_identity = age::x25519::Identity::generate();
+    let recovery_identity = age::pq::Identity::generate();
     let recipient = recovery_identity.to_public();
     let encryptor = age::Encryptor::with_recipients(std::iter::once(&recipient as _))?;
     let mut ciphertext = Vec::new();
@@ -706,7 +706,7 @@ async fn exercise(address: SocketAddr, directory: &Path) -> Result<(), Box<dyn s
         .await?;
     assert!(downloaded.len() <= 9 * 1024 * 1024);
     assert_eq!(downloaded, ciphertext);
-    assert!(decrypt_fixture(&downloaded, &age::x25519::Identity::generate()).is_err());
+    assert!(decrypt_fixture(&downloaded, &age::pq::Identity::generate()).is_err());
     let mut corrupted = downloaded.to_vec();
     let last = corrupted.len() - 1;
     corrupted[last] ^= 1;

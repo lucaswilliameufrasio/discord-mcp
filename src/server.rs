@@ -274,7 +274,7 @@ fn floci_backup(
         Err(_) => return Err("invalid Floci address".into()),
     };
     let bucket = required("DISCORD_MCP_FLOCI_BACKUP_BUCKET")?;
-    let recipient: age::x25519::Recipient = required("DISCORD_MCP_FLOCI_BACKUP_RECIPIENT")?
+    let recipient: age::pq::Recipient = required("DISCORD_MCP_FLOCI_BACKUP_RECIPIENT")?
         .parse()
         .map_err(|_| "invalid age recipient")?;
     let parent = storage

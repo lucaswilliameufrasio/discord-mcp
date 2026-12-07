@@ -220,7 +220,7 @@ tentativa de resultado perdido não criou o objeto. Não há persistência de jo
 Com a feature `encrypted-s3-backup`, o servidor pode habilitar explicitamente o
 teste com `DISCORD_MCP_FLOCI_BACKUP_ADDRESS` (`127.0.0.1:porta`),
 `DISCORD_MCP_FLOCI_BACKUP_BUCKET` e `DISCORD_MCP_FLOCI_BACKUP_RECIPIENT` (chave
-pública age). `remote-backup ORIGIN ID` inicia uma solicitação específica; a
+pública pós-quântica age1pq1…). `remote-backup ORIGIN ID` inicia uma solicitação específica; a
 tela de consentimento exibe ID, bucket e destinatário. A execução exige o
 verificador de uso único da CLI, ocorre no processo HTTP e não entrega chave
 privada ao serviço. O endereço e as credenciais S3 do modelo são exclusivamente

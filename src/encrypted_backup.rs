@@ -8,7 +8,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use age::x25519::{Identity, Recipient};
+use age::pq::{Identity, Recipient};
 use aws_sdk_s3::Client;
 use rusqlite::{
     Connection, OpenFlags,
@@ -39,6 +39,39 @@ impl fmt::Display for BackupError {
 }
 
 impl std::error::Error for BackupError {}
+
+/// Operator recovery identity. New artifacts use the post-quantum variant; the
+/// legacy one keeps backups written before the migration restorable.
+pub enum RecoveryIdentity {
+    PostQuantum(Identity),
+    LegacyX25519(age::x25519::Identity),
+}
+
+impl RecoveryIdentity {
+    pub fn parse(value: &str) -> Result<Self, BackupError> {
+        let value = value.trim();
+        if value.starts_with("AGE-SECRET-KEY-PQ-1") {
+            return value
+                .parse()
+                .map(Self::PostQuantum)
+                .map_err(|_| BackupError);
+        }
+        if value.starts_with("AGE-SECRET-KEY-1") {
+            return value
+                .parse()
+                .map(Self::LegacyX25519)
+                .map_err(|_| BackupError);
+        }
+        Err(BackupError)
+    }
+
+    pub fn as_identity(&self) -> &dyn age::Identity {
+        match self {
+            Self::PostQuantum(identity) => identity,
+            Self::LegacyX25519(identity) => identity,
+        }
+    }
+}
 
 /// An executor intended to be owned by the service, not by remote clients.
 /// It does not authenticate callers or provide a durable job queue.
@@ -337,7 +370,7 @@ pub async fn restore_quarantined(
     bucket: &str,
     object_key: &str,
     destination: &Path,
-    identity: &Identity,
+    identity: &dyn age::Identity,
     application_key: &[u8; 32],
     retention_days: u16,
 ) -> Result<RecoveryInvalidations, BackupError> {
@@ -383,7 +416,7 @@ pub async fn restore_quarantined(
 pub fn restore_ciphertext_quarantined(
     encrypted: &[u8],
     destination: &Path,
-    identity: &Identity,
+    identity: &dyn age::Identity,
     application_key: &[u8; 32],
     retention_days: u16,
 ) -> Result<RecoveryInvalidations, BackupError> {
@@ -397,7 +430,7 @@ pub fn restore_ciphertext_quarantined(
     private_dir(parent)?;
     let decryptor = age::Decryptor::new(encrypted).map_err(|_| BackupError)?;
     let reader = decryptor
-        .decrypt(std::iter::once(identity as &dyn age::Identity))
+        .decrypt(std::iter::once(identity))
         .map_err(|_| BackupError)?;
     let mut data = Vec::new();
     reader
@@ -432,6 +465,24 @@ pub fn restore_ciphertext_quarantined(
 #[cfg(test)]
 mod service_tests {
     use super::*;
+
+    #[test]
+    #[allow(deprecated)] // generating an X25519 key is the subject of this test
+    fn recovery_identity_parses_both_key_types() {
+        use age::secrecy::ExposeSecret;
+
+        let post_quantum = age::pq::Identity::generate();
+        assert!(matches!(
+            RecoveryIdentity::parse(post_quantum.to_string().expose_secret()),
+            Ok(RecoveryIdentity::PostQuantum(_))
+        ));
+        let legacy = age::x25519::Identity::generate();
+        assert!(matches!(
+            RecoveryIdentity::parse(legacy.to_string().expose_secret()),
+            Ok(RecoveryIdentity::LegacyX25519(_))
+        ));
+        assert!(RecoveryIdentity::parse("not-an-age-identity").is_err());
+    }
 
     #[test]
     fn binding_changes_for_endpoint_bucket_or_recipient() {
